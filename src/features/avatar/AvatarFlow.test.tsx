@@ -11,7 +11,11 @@ let nextImageDimensions = portrait
 
 beforeEach(() => {
   nextImageDimensions = portrait
-  configureMockAvatarServiceForTests({ imageDimensionReader: () => Promise.resolve(nextImageDimensions), latencyMs: 0 })
+  configureMockAvatarServiceForTests({
+    imageDimensionReader: () => Promise.resolve(nextImageDimensions),
+    photoUrlCreator: () => 'blob:test-photo',
+    latencyMs: 0,
+  })
 })
 
 function photoFile(name: string, type = 'image/jpeg', sizeBytes = 1024): File {
@@ -52,7 +56,7 @@ describe('Avatar consent', () => {
 })
 
 describe('Avatar from a photo', () => {
-  it('shows tips, creates the avatar, and Looks good goes Home with the avatar in starter basics', async () => {
+  it('shows tips, creates a realistic avatar from the photo, and Looks good goes Home with it', async () => {
     const { router, container } = renderAppAt('/avatar/consent')
     await agreeToConsent()
     expect(screen.getByText('Use a plain background')).toBeInTheDocument()
@@ -60,10 +64,10 @@ describe('Avatar from a photo', () => {
 
     await uploadPhoto(photoFile('me.jpg'))
     expect(await screen.findByRole('heading', { name: "Here's your avatar" })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Your new avatar, from your photo' })).toHaveAttribute('src', 'blob:test-photo')
     await userEvent.click(screen.getByRole('button', { name: 'Looks good' }))
 
-    expect(await screen.findByRole('img', { name: /Your avatar wearing starter basics/ })).toBeInTheDocument()
-    expect(screen.getByText('Starter')).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Your avatar, from your photo' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
   })
 
@@ -109,19 +113,52 @@ describe('Avatar from a photo', () => {
 })
 
 describe('Basic avatar', () => {
-  it('updates the preview as options change and saves to Home', async () => {
+  it('updates the preview as choices change and saves to Home', async () => {
     const { router, container } = renderAppAt('/avatar/basic')
-    expect(await screen.findByRole('img', { name: /Hourglass shape, 160 cm, medium skin tone/ })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: /Hourglass shape, 160 cm, medium skin tone, long straight hair/ })).toBeInTheDocument()
     expect(await findAccessibilityViolations(container)).toEqual([])
 
     await userEvent.click(screen.getByRole('radio', { name: /Pear/ }))
-    const skinTones = screen.getByRole('group', { name: 'Skin tone' })
-    await userEvent.click(within(skinTones).getByRole('radio', { name: 'Deep' }))
-    expect(screen.getByRole('img', { name: /Pear shape, 160 cm, deep skin tone/ })).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('group', { name: 'Skin tone' })).getByRole('radio', { name: 'Deep' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Hairstyle' })).getByRole('radio', { name: 'Curly' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Eye colour' })).getByRole('radio', { name: 'Hazel' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Eye shape' })).getByRole('radio', { name: 'Hooded' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Eyebrows' })).getByRole('radio', { name: 'High arch' }))
+    expect(screen.getByRole('img', { name: /Pear shape, 160 cm, deep skin tone, curly hair/ })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Create my avatar' }))
-    expect(await screen.findByRole('img', { name: /Your avatar wearing starter basics/ })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: /Your avatar: Pear shape, 160 cm, deep skin tone, curly hair/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/home')
+  })
+
+  it('works out the body shape from measurements in cm', async () => {
+    renderAppAt('/avatar/basic')
+    await userEvent.click(await screen.findByRole('button', { name: 'Measurements' }))
+    await userEvent.type(screen.getByLabelText('Bust (cm)'), '86')
+    await userEvent.type(screen.getByLabelText('Waist (cm)'), '72')
+    await userEvent.type(screen.getByLabelText('Hips (cm)'), '102')
+    expect(screen.getByText('Pear', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Pear shape/ })).toBeInTheDocument()
+  })
+
+  it('accepts inches', async () => {
+    renderAppAt('/avatar/basic')
+    await userEvent.click(await screen.findByRole('button', { name: 'Measurements' }))
+    await userEvent.click(screen.getByRole('button', { name: 'inches' }))
+    await userEvent.type(screen.getByLabelText('Bust (in)'), '36')
+    await userEvent.type(screen.getByLabelText('Waist (in)'), '26')
+    await userEvent.type(screen.getByLabelText('Hips (in)'), '37')
+    expect(screen.getByText('Hourglass', { selector: 'span' })).toBeInTheDocument()
+  })
+
+  it('explains missing or unlikely measurements instead of creating the avatar', async () => {
+    const { router } = renderAppAt('/avatar/basic')
+    await userEvent.click(await screen.findByRole('button', { name: 'Measurements' }))
+    await userEvent.type(screen.getByLabelText('Bust (cm)'), '34')
+    await userEvent.click(screen.getByRole('button', { name: 'Create my avatar' }))
+    expect(screen.getByText('Bust is usually between 60 and 160 cm. Check the number and unit.')).toBeInTheDocument()
+    expect(screen.getByText('Enter your waist measurement.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/avatar/basic')
   })
 })
 

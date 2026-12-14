@@ -50,16 +50,21 @@ const readImageDimensionsInBrowser: ImageDimensionReader = (photo) =>
     image.src = objectUrl
   })
 
+type PhotoUrlCreator = (photo: File) => string
+
 let readImageDimensions: ImageDimensionReader = readImageDimensionsInBrowser
+let createPhotoUrl: PhotoUrlCreator = (photo) => URL.createObjectURL(photo)
 let simulatedGenerationMs = 3000
 let simulatedCheckMs = 600
 
 /** Tests replace the browser image decoder and remove the waits. */
 export function configureMockAvatarServiceForTests(options: {
   readonly imageDimensionReader: ImageDimensionReader
+  readonly photoUrlCreator: PhotoUrlCreator
   readonly latencyMs: number
 }): void {
   readImageDimensions = options.imageDimensionReader
+  createPhotoUrl = options.photoUrlCreator
   simulatedGenerationMs = options.latencyMs
   simulatedCheckMs = options.latencyMs
 }
@@ -105,6 +110,7 @@ export async function generateAvatarFromPhoto(photo: File): Promise<AvatarGenera
     isSuccess: true,
     avatar: {
       source: 'photo',
+      photoUrl: createPhotoUrl(photo),
       bodyShape: DEFAULT_BODY_SHAPE,
       heightCm: DEFAULT_HEIGHT_CM,
       skinToneId: DEFAULT_SKIN_TONE_ID,

@@ -4,9 +4,8 @@ import { Camera, CircleAlert, ImageUp, RotateCcw } from 'lucide-react'
 import { routePaths } from '../../../app/routePaths'
 import { AppHeader, Button } from '../../../design-system/components'
 import { logger } from '../../../lib/logger'
-import { starterBasicsDescription, starterBasicsOutfit } from '../avatarOptions'
 import { AvatarCreatingState } from '../components/AvatarCreatingState'
-import { AvatarFigure } from '../components/AvatarFigure'
+import { AvatarView } from '../components/AvatarView'
 import { PhotoTips } from '../components/PhotoTips'
 import {
   checkBodyPhoto,
@@ -148,14 +147,7 @@ export function AvatarCreatePage() {
           <>
             <h2 className="font-display text-xl font-semibold text-ink-900">Here's your avatar</h2>
             <div className="flex h-[52dvh] max-h-[460px] items-end justify-center rounded-[var(--radius-card)] bg-plum-50 pb-4">
-              <AvatarFigure
-                bodyShape={step.avatar.bodyShape}
-                heightCm={step.avatar.heightCm}
-                skinToneId={step.avatar.skinToneId}
-                outfit={starterBasicsOutfit}
-                accessibleLabel={`Your new avatar wearing ${starterBasicsDescription}`}
-                className="h-full"
-              />
+              <AvatarView avatar={step.avatar} labelPrefix="Your new avatar" className="h-full max-w-full rounded-2xl" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Button size="lg" variant="secondary" leadingIcon={<RotateCcw className="size-5" />} onClick={retake}>

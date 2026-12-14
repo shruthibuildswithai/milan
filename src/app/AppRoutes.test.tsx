@@ -76,7 +76,7 @@ describe('Every PRD route', () => {
   const routeHeadings: ReadonlyArray<readonly [string, string]> = [
     ['/avatar/consent', 'Before we make your avatar'],
     ['/avatar/create', 'Before we make your avatar'],
-    ['/avatar/basic', 'Make a basic avatar'],
+    ['/avatar/basic', 'Make your avatar'],
     ['/home', 'Milan'],
     ['/try/sample-preview', 'Try it with my wardrobe'],
     ['/wardrobe', 'My wardrobe'],

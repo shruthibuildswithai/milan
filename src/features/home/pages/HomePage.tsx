@@ -2,8 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { Plus, UserRound } from 'lucide-react'
 import { routePaths } from '../../../app/routePaths'
 import { AppHeader, IconButton, MilanLogo, Tag } from '../../../design-system/components'
-import { starterBasicsDescription, starterBasicsOutfit } from '../../avatar/avatarOptions'
-import { AvatarFigure } from '../../avatar/components/AvatarFigure'
+import { AvatarView } from '../../avatar/components/AvatarView'
 import { useAvatar } from '../../avatar/useAvatar'
 import { PasteLinkBar } from '../../try-it/components/PasteLinkBar'
 
@@ -31,17 +30,12 @@ export function HomePage() {
         <h2 id="avatar-heading" className="sr-only">Your avatar</h2>
         {avatar !== null ? (
           <div className="relative flex h-[60dvh] max-h-[560px] items-end justify-center rounded-[var(--radius-card)] bg-plum-50 pb-4">
-            <div className="absolute left-3 top-3">
-              <Tag label="Starter" tone="marigold" />
-            </div>
-            <AvatarFigure
-              bodyShape={avatar.bodyShape}
-              heightCm={avatar.heightCm}
-              skinToneId={avatar.skinToneId}
-              outfit={starterBasicsOutfit}
-              accessibleLabel={`Your avatar wearing starter basics: ${starterBasicsDescription}`}
-              className="h-full"
-            />
+            {avatar.photoUrl === undefined && (
+              <div className="absolute left-3 top-3">
+                <Tag label="Starter" tone="marigold" />
+              </div>
+            )}
+            <AvatarView avatar={avatar} labelPrefix="Your avatar" className="h-full max-w-full rounded-2xl" />
           </div>
         ) : (
           <div className="flex h-[60dvh] max-h-[560px] flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-plum-100 bg-plum-50 px-6 text-center">
