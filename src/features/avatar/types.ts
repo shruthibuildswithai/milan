@@ -35,8 +35,8 @@ export interface AvatarProfile {
   /** Basic avatars only; photo avatars take these from the photo. */
   readonly faceAndHair?: FaceAndHair
   /**
-   * Photo avatars only: a temporary on-device address for the user's own photo, shown as their
-   * realistic avatar in the prototype. It never leaves the device and is released on log out.
+   * Photo avatars only: the user's own photo (data URI), shown as their realistic avatar in the prototype.
+   * It is kept in memory on the device only and forgotten on log out.
    */
   readonly photoUrl?: string
   readonly createdAt: string

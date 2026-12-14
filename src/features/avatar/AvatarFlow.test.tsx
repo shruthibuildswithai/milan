@@ -13,7 +13,7 @@ beforeEach(() => {
   nextImageDimensions = portrait
   configureMockAvatarServiceForTests({
     imageDimensionReader: () => Promise.resolve(nextImageDimensions),
-    photoUrlCreator: () => 'blob:test-photo',
+    photoUrlCreator: () => Promise.resolve('data:image/jpeg;base64,dGVzdA=='),
     latencyMs: 0,
   })
 })
@@ -64,7 +64,7 @@ describe('Avatar from a photo', () => {
 
     await uploadPhoto(photoFile('me.jpg'))
     expect(await screen.findByRole('heading', { name: "Here's your avatar" })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Your new avatar, from your photo' })).toHaveAttribute('src', 'blob:test-photo')
+    expect(screen.getByRole('img', { name: 'Your new avatar, from your photo' })).toHaveAttribute('src', 'data:image/jpeg;base64,dGVzdA==')
     await userEvent.click(screen.getByRole('button', { name: 'Looks good' }))
 
     expect(await screen.findByRole('img', { name: 'Your avatar, from your photo' })).toBeInTheDocument()

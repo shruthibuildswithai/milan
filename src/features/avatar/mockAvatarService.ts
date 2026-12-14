@@ -50,10 +50,22 @@ const readImageDimensionsInBrowser: ImageDimensionReader = (photo) =>
     image.src = objectUrl
   })
 
-type PhotoUrlCreator = (photo: File) => string
+type PhotoUrlCreator = (photo: File) => Promise<string>
 
 let readImageDimensions: ImageDimensionReader = readImageDimensionsInBrowser
-let createPhotoUrl: PhotoUrlCreator = (photo) => URL.createObjectURL(photo)
+/**
+ * Reads the photo into a data URI so it shows everywhere, including the sandboxed one-tap preview,
+ * which can block blob: addresses. It stays in memory on the device only.
+ */
+const readPhotoAsDataUri: PhotoUrlCreator = (photo) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => (typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Unexpected reader result')))
+    reader.onerror = () => reject(new Error('Photo could not be read'))
+    reader.readAsDataURL(photo)
+  })
+
+let createPhotoUrl: PhotoUrlCreator = readPhotoAsDataUri
 let simulatedGenerationMs = 3000
 let simulatedCheckMs = 600
 
@@ -105,12 +117,19 @@ export async function generateAvatarFromPhoto(photo: File): Promise<AvatarGenera
     logger.error('avatar.generate.failed', { source: 'photo' })
     return { isSuccess: false, message: "We couldn't create your avatar this time." }
   }
+  let photoUrl: string
+  try {
+    photoUrl = await createPhotoUrl(photo)
+  } catch {
+    logger.error('avatar.generate.failed', { source: 'photo', reason: 'photo_unreadable' })
+    return { isSuccess: false, message: "We couldn't open that photo. Try a different one." }
+  }
   logger.info('avatar.generate.success', { source: 'photo' })
   return {
     isSuccess: true,
     avatar: {
       source: 'photo',
-      photoUrl: createPhotoUrl(photo),
+      photoUrl,
       bodyShape: DEFAULT_BODY_SHAPE,
       heightCm: DEFAULT_HEIGHT_CM,
       skinToneId: DEFAULT_SKIN_TONE_ID,
