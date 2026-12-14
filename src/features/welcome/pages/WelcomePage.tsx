@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
-import { routePaths } from '../../../app/routePaths'
 import { Button, MilanLogo } from '../../../design-system/components'
+import { authPathFor } from '../authPaths'
 
 export function WelcomePage() {
   const navigate = useNavigate()
@@ -13,10 +13,10 @@ export function WelcomePage() {
         <p className="mt-4 font-display text-lg italic text-ink-700">Know how it looks with your wardrobe, before you buy.</p>
       </div>
       <div className="flex flex-col gap-3">
-        <Button size="lg" isFullWidth onClick={() => void navigate(routePaths.signup)}>
+        <Button size="lg" isFullWidth onClick={() => void navigate(authPathFor('signup'))}>
           Build my wardrobe
         </Button>
-        <Button size="lg" variant="ghost" isFullWidth onClick={() => void navigate(`${routePaths.signup}?mode=login`)}>
+        <Button size="lg" variant="ghost" isFullWidth onClick={() => void navigate(authPathFor('login'))}>
           I have an account
         </Button>
       </div>

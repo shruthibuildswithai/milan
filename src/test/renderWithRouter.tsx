@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { appRoutes } from '../app/routes'
 import { SessionProvider } from '../features/auth/session'
+import { demoTestUser } from './demoUser'
 
 export interface RenderAppOptions {
   readonly isSignedIn?: boolean
@@ -13,7 +14,7 @@ export function renderAppAt(path: string, { isSignedIn = true }: RenderAppOption
   return {
     router,
     ...render(
-      <SessionProvider initialIsSignedIn={isSignedIn}>
+      <SessionProvider initialUser={isSignedIn ? demoTestUser : null}>
         <RouterProvider router={router} />
       </SessionProvider>,
     ),

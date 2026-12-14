@@ -6,3 +6,5 @@ export { EmptyState, ErrorState, type EmptyStateProps, type ErrorStateProps } fr
 export { MilanLogo } from './MilanLogo'
 export { AppHeader, type AppHeaderProps } from './AppHeader'
 export { IconButton, type IconButtonProps } from './IconButton'
+export { TextField, type TextFieldProps } from './TextField'
+export { InlineAlert, type InlineAlertProps } from './InlineAlert'

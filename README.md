@@ -45,4 +45,5 @@ src/
 | Page | Status |
 | --- | --- |
 | 0. App shell, route map and design direction | Approved |
-| 1. Welcome and Sign up | Not started |
+| 1. Welcome and Sign up | Ready for review |
+| 2. Avatar creation | Not started |

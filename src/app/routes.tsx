@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { PublicOnlyRoute } from '../features/auth/PublicOnlyRoute'
 import { RequireSession } from '../features/auth/RequireSession'
 import { AvatarBasicPage, AvatarConsentPage, AvatarCreatePage } from '../features/avatar/pages/AvatarPages'
 import { DesignKitPage } from '../features/design-kit/pages/DesignKitPage'
@@ -24,9 +25,14 @@ export const appRoutes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, path: '/', element: <Navigate to={routePaths.home} replace /> },
-      // Public
-      { path: routePaths.welcome, element: <WelcomePage /> },
-      { path: routePaths.signup, element: <SignupPage /> },
+      // Public (signed-out only)
+      {
+        element: <PublicOnlyRoute />,
+        children: [
+          { path: routePaths.welcome, element: <WelcomePage /> },
+          { path: routePaths.signup, element: <SignupPage /> },
+        ],
+      },
       // Signed in
       {
         element: <RequireSession />,

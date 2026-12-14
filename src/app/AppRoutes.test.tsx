@@ -11,11 +11,10 @@ describe('Sign-in gate', () => {
     expect(router.state.location.pathname).toBe('/welcome')
   })
 
-  it('walks Welcome → Sign up → avatar consent', async () => {
-    const { router } = renderAppAt('/welcome', { isSignedIn: false })
-    await userEvent.click(await screen.findByRole('button', { name: 'Build my wardrobe' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Preview: sign up as a demo user' }))
-    expect(router.state.location.pathname).toBe('/avatar/consent')
+  it('sends signed-in users away from Welcome to Home', async () => {
+    const { router } = renderAppAt('/welcome')
+    await screen.findByRole('navigation', { name: 'Main' })
+    expect(router.state.location.pathname).toBe('/home')
   })
 
   it('logs out back to Welcome', async () => {
@@ -75,8 +74,6 @@ describe('Home', () => {
 
 describe('Every PRD route', () => {
   const routeHeadings: ReadonlyArray<readonly [string, string]> = [
-    ['/welcome', 'Milan'],
-    ['/signup', 'Sign up'],
     ['/avatar/consent', 'Before we make your avatar'],
     ['/avatar/create', 'Create your avatar'],
     ['/avatar/basic', 'Make a basic avatar'],
@@ -93,6 +90,16 @@ describe('Every PRD route', () => {
     ['/design-kit', 'Design kit'],
     ['/does-not-exist', 'Page not found'],
   ]
+
+  it.each([
+    ['/welcome', 'Milan'],
+    ['/signup', 'Create your account'],
+    ['/signup?mode=login', 'Welcome back'],
+  ])('%s (signed out) renders with no automatic accessibility violations', async (path, heading) => {
+    const { container } = renderAppAt(path, { isSignedIn: false })
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+    expect(await findAccessibilityViolations(container)).toEqual([])
+  })
 
   it.each(routeHeadings)('%s renders with no automatic accessibility violations', async (path, heading) => {
     const { container } = renderAppAt(path)

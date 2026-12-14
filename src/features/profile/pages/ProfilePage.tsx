@@ -19,7 +19,7 @@ const profileLinks: ReadonlyArray<ProfileLink> = [
 
 export function ProfilePage() {
   const navigate = useNavigate()
-  const { signOut } = useSession()
+  const { signOut, user } = useSession()
 
   const logOut = () => {
     signOut()
@@ -28,7 +28,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <AppHeader title="Profile" subtitle="Avatar, tier, preferences and privacy arrive in the Profile page." />
+      <AppHeader title="Profile" {...(user !== null ? { subtitle: `Signed in as ${user.displayName}` } : {})} />
       <div className="space-y-4 px-5">
         <Card as="section" aria-label="Profile links" className="p-2">
           <ul>
