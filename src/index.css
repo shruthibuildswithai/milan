@@ -24,17 +24,16 @@
   --color-marigold-400: #eaa63e;
   --color-marigold-600: #b36f0c;
 
-  /* Verdicts: honest, distinct, never decorative */
-  --color-buy-50: #e8f4ee;
-  --color-buy-700: #1e6b47;
-  --color-skip-50: #fbebe7;
-  --color-skip-700: #a8402c;
+  /* Success (toasts, "Pairs with N pieces") */
+  --color-success-50: #e8f4ee;
+  --color-success-700: #1e6b47;
 
   /* Feedback */
   --color-danger-50: #fdecec;
   --color-danger-700: #a3262a;
 
   --font-display: "Fraunces Variable", Georgia, serif;
+  --font-devanagari: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
   --font-sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-card: 1.25rem;

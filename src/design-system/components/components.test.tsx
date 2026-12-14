@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Button } from './Button'
 import { ErrorState } from './StateMessage'
-import { VerdictBadge } from './VerdictBadge'
+import { MilanLogo } from './MilanLogo'
 
 describe('Button', () => {
   it('shows the loading label and blocks clicks while loading', async () => {
@@ -17,24 +17,10 @@ describe('Button', () => {
   })
 })
 
-describe('VerdictBadge', () => {
-  it('shows a Buy verdict with score and outfit count', () => {
-    render(<VerdictBadge decision="buy" score={82} outfitsUnlocked={6} reason="Works with your denim." />)
-    expect(screen.getByRole('region', { name: 'Verdict: Buy it' })).toBeInTheDocument()
-    expect(screen.getByText('Unlocks 6 new outfits')).toBeInTheDocument()
-    expect(screen.getByRole('meter', { name: 'Wardrobe fit score' })).toHaveAttribute('aria-valuenow', '82')
-  })
-
-  it('shows an honest Skip verdict and clamps out-of-range scores', () => {
-    render(<VerdictBadge decision="skip" score={-10} outfitsUnlocked={0} reason="Clashes with most of your wardrobe." />)
-    expect(screen.getByRole('region', { name: 'Verdict: Skip it' })).toBeInTheDocument()
-    expect(screen.getByText('Unlocks 0 new outfits')).toBeInTheDocument()
-    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
-  })
-
-  it('uses singular wording for one outfit', () => {
-    render(<VerdictBadge decision="buy" score={60} outfitsUnlocked={1} reason="Pairs with your black jeans." />)
-    expect(screen.getByText('Unlocks 1 new outfit')).toBeInTheDocument()
+describe('MilanLogo', () => {
+  it('is read aloud as Milan', () => {
+    render(<MilanLogo />)
+    expect(screen.getByRole('img', { name: 'Milan' })).toBeInTheDocument()
   })
 })
 

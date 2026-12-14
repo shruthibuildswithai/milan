@@ -17,11 +17,13 @@ export function RouteErrorPage() {
   }, [routeError])
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md items-center justify-center bg-ivory-100">
-      <ErrorState
-        description="This page couldn't load. Your wardrobe is safe. Please try again."
-        onRetry={() => window.location.reload()}
-      />
-    </main>
+    <div className="min-h-dvh bg-ivory-200">
+      <main className="mx-auto flex min-h-dvh max-w-[430px] items-center justify-center bg-ivory-100">
+        <ErrorState
+          description="This page couldn't load. Your wardrobe is safe. Please try again."
+          onRetry={() => window.location.reload()}
+        />
+      </main>
+    </div>
   )
 }

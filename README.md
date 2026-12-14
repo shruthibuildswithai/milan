@@ -25,13 +25,17 @@ Each time:
 - `npm run typecheck` runs strict TypeScript.
 - `npm run lint` runs the linter.
 
+## Spec
+
+The page flows follow [docs/page-flow-prd.md](docs/page-flow-prd.md). Where it differs from the earlier project plan, the PRD wins.
+
 ## Structure
 
 ```
 src/
-  app/              App shell, routes, bottom navigation, error page
-  design-system/    Tokens live in index.css; shared components (Button, Card, Tag, Skeleton, VerdictBadge, states)
-  features/<name>/  One folder per feature, each with its own pages
+  app/              Frame, routes (PRD route map), bottom bar, error page
+  design-system/    Tokens live in index.css; shared components (Button, IconButton, AppHeader, MilanLogo, Card, Tag, Skeleton, states)
+  features/<name>/  One folder per feature: auth, welcome, avatar, home, try-it, wardrobe, saved, profile, design-kit
   lib/              Shared utilities (structured logger, classNames)
   test/             Test setup and helpers
 ```
@@ -40,5 +44,5 @@ src/
 
 | Page | Status |
 | --- | --- |
-| 0. App shell and design direction | Ready for review |
-| 1. Paste a link | Not started |
+| 0. App shell, route map and design direction | Ready for review |
+| 1. Welcome and Sign up | Not started |

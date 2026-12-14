@@ -1,4 +1,5 @@
 import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router'
+import { SessionProvider } from '../features/auth/session'
 import { appRoutes } from './routes'
 
 /**
@@ -10,5 +11,9 @@ const isMemoryRouting = import.meta.env.VITE_ROUTER_MODE === 'memory'
 const router = isMemoryRouting ? createMemoryRouter(appRoutes) : createBrowserRouter(appRoutes)
 
 export function App() {
-  return <RouterProvider router={router} />
+  return (
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>
+  )
 }

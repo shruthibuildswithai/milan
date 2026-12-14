@@ -1,18 +1,17 @@
 import type { LucideIcon } from 'lucide-react'
-import { House, Shirt, Sparkles, Heart, CircleUserRound } from 'lucide-react'
+import { CircleUserRound, Heart, House, Shirt } from 'lucide-react'
+import { routePaths } from './routePaths'
 
 export interface NavigationItem {
   readonly path: string
   readonly label: string
   readonly icon: LucideIcon
-  readonly isPrimaryAction: boolean
 }
 
-/** Bottom navigation, in display order. "Try" is the North Star and gets the prominent centre slot. */
+/** Bottom bar tabs, in display order (PRD section 3). */
 export const navigationItems: ReadonlyArray<NavigationItem> = [
-  { path: '/', label: 'Home', icon: House, isPrimaryAction: false },
-  { path: '/wardrobe', label: 'Wardrobe', icon: Shirt, isPrimaryAction: false },
-  { path: '/try', label: 'Try', icon: Sparkles, isPrimaryAction: true },
-  { path: '/saved', label: 'Saved', icon: Heart, isPrimaryAction: false },
-  { path: '/profile', label: 'Profile', icon: CircleUserRound, isPrimaryAction: false },
+  { path: routePaths.home, label: 'Home', icon: House },
+  { path: routePaths.wardrobe, label: 'Wardrobe', icon: Shirt },
+  { path: routePaths.saved, label: 'Saved', icon: Heart },
+  { path: routePaths.profile, label: 'Profile', icon: CircleUserRound },
 ]

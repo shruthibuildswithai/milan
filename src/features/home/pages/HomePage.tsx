@@ -1,28 +1,36 @@
-import { Link } from 'react-router'
-import { Sparkles } from 'lucide-react'
-import { Card, PageHeader } from '../../../design-system/components'
+import { useNavigate } from 'react-router'
+import { Plus, UserRound } from 'lucide-react'
+import { routePaths } from '../../../app/routePaths'
+import { AppHeader, IconButton, MilanLogo } from '../../../design-system/components'
+import { PasteLinkBar } from '../../try-it/components/PasteLinkBar'
+
+const SAMPLE_PREVIEW_ID = 'sample-preview'
 
 export function HomePage() {
+  const navigate = useNavigate()
   return (
     <>
-      <PageHeader title="Milan" subtitle="Know before you buy." />
-      <div className="space-y-4 px-5">
-        <Card className="bg-plum-700 text-ivory-50">
-          <p className="text-sm font-medium text-plum-100">Found something you like?</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold">Try it with your wardrobe before you buy it.</h2>
-          <Link
-            to="/try"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-marigold-400 px-5 text-sm font-semibold text-ink-900"
-          >
-            <Sparkles aria-hidden="true" className="size-4" />
-            Try a new item
-          </Link>
-        </Card>
-        <Card>
-          <h2 className="font-display text-lg font-semibold">Today's outfits</h2>
-          <p className="mt-1 text-sm text-ink-500">Daily mix-and-match from your own clothes arrives in page 10.</p>
-        </Card>
-      </div>
+      <AppHeader
+        title={<MilanLogo />}
+        action={
+          <IconButton
+            label="Add clothes"
+            tone="filled"
+            icon={<Plus className="size-6" />}
+            onClick={() => void navigate(routePaths.wardrobeAdd)}
+          />
+        }
+      />
+      <PasteLinkBar onValidLink={() => void navigate(routePaths.tryResult(SAMPLE_PREVIEW_ID))} />
+      <section aria-labelledby="avatar-heading" className="px-5">
+        <h2 id="avatar-heading" className="sr-only">Your avatar</h2>
+        <div className="flex h-[60dvh] max-h-[560px] flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-plum-100 bg-plum-50 text-center">
+          <UserRound aria-hidden="true" className="size-24 text-plum-500" strokeWidth={1} />
+          <p className="max-w-56 text-sm text-ink-700">
+            Your avatar, today's look and the Tops, Bottoms, Layers and Shoes drawers are built in the Home page.
+          </p>
+        </div>
+      </section>
     </>
   )
 }

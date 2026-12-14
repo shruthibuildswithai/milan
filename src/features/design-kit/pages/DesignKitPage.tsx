@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react'
-import { Heart, Shirt, Sparkles } from 'lucide-react'
+import { ExternalLink, Heart, Shirt, Sparkles } from 'lucide-react'
 import {
   Button,
   Card,
   EmptyState,
   ErrorState,
-  PageHeader,
+  AppHeader,
+  MilanLogo,
   SkeletonOutfitCard,
   Tag,
-  VerdictBadge,
 } from '../../../design-system/components'
+import { routePaths } from '../../../app/routePaths'
 import { logger } from '../../../lib/logger'
 import { colourSwatches } from '../designTokens'
 
@@ -39,8 +40,14 @@ export function DesignKitPage() {
 
   return (
     <>
-      <PageHeader title="Design kit" subtitle="Proposed look for Milan. Tell me what to change." />
+      <AppHeader title="Design kit" subtitle="Proposed look for Milan. Tell me what to change." backFallbackPath={routePaths.profile} />
       <div className="space-y-8 px-5">
+        <KitSection id="kit-logo" title="Logo">
+          <Card className="flex justify-center py-6">
+            <MilanLogo size="xl" />
+          </Card>
+        </KitSection>
+
         <KitSection id="kit-colours" title="Colours">
           <ul className="grid grid-cols-2 gap-3">
             {colourSwatches.map((swatch) => (
@@ -63,41 +70,25 @@ export function DesignKitPage() {
 
         <KitSection id="kit-buttons" title="Buttons">
           <div className="flex flex-wrap gap-3">
-            <Button leadingIcon={<Sparkles className="size-4" />}>Try it with my wardrobe</Button>
-            <Button variant="secondary">Save outfit</Button>
+            <Button leadingIcon={<Sparkles className="size-4" />}>Try it on me</Button>
+            <Button variant="secondary">Save look</Button>
             <Button variant="ghost">Cancel</Button>
-            <Button variant="buy">Buy on site</Button>
-            <Button variant="skip">Skip it</Button>
-            <Button isLoading loadingLabel="Checking your wardrobe">Try it</Button>
+            <Button leadingIcon={<ExternalLink className="size-4" />}>Buy on Myntra</Button>
+            <Button isLoading loadingLabel="Styling it with your wardrobe">Try it on me</Button>
             <Button disabled>Disabled</Button>
           </div>
         </KitSection>
 
         <KitSection id="kit-tags" title="Tags">
           <div className="flex flex-wrap gap-2">
-            <Tag label="Top" />
+            <Tag label="Tops" />
             <Tag label="Olive green" tone="plum" />
-            <Tag label="Casual" tone="marigold" />
+            <Tag label="Starter" tone="marigold" />
           </div>
         </KitSection>
 
-        <KitSection id="kit-verdicts" title="Verdicts">
-          <VerdictBadge
-            decision="buy"
-            score={82}
-            outfitsUnlocked={6}
-            reason="Works with your denim, white sneakers and both cardigans."
-          />
-          <VerdictBadge
-            decision="skip"
-            score={24}
-            outfitsUnlocked={0}
-            reason="The neon shade clashes with the warm tones in most of your wardrobe."
-          />
-        </KitSection>
-
         <KitSection id="kit-loading" title="Loading">
-          <p className="text-sm text-ink-500">Skeleton cards appear the instant you tap, so the screen is never blank.</p>
+          <p className="text-sm text-ink-500">Skeletons appear the instant you tap, so the screen is never blank.</p>
           <Button variant="secondary" onClick={simulateLoading} disabled={isSimulatingLoad}>
             Simulate a 2-second load
           </Button>
@@ -126,8 +117,8 @@ export function DesignKitPage() {
           <Card>
             <EmptyState
               icon={<Heart className="size-7" />}
-              title="No saved outfits yet"
-              description="When an outfit feels right, save it and it will wait for you here."
+              title="No looks saved yet"
+              description="Style your first outfit."
             />
           </Card>
           <Card>

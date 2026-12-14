@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { classNames } from '../../lib/classNames'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'buy' | 'skip'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,8 +18,6 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-plum-700 text-ivory-50 hover:bg-plum-900 active:bg-plum-900',
   secondary: 'bg-ivory-50 text-plum-700 ring-1 ring-inset ring-plum-700 hover:bg-plum-50',
   ghost: 'bg-transparent text-plum-700 hover:bg-plum-50',
-  buy: 'bg-buy-700 text-white hover:brightness-110',
-  skip: 'bg-skip-700 text-white hover:brightness-110',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
