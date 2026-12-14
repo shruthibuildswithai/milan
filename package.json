@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "build:preview": "tsc -b && VITE_ROUTER_MODE=memory vite build --base=./ --outDir dist-preview"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
