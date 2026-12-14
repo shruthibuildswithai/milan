@@ -1,5 +1,6 @@
 import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router'
 import { SessionProvider } from '../features/auth/session'
+import { UserScopedProviders } from './AppProviders'
 import { appRoutes } from './routes'
 
 /**
@@ -13,7 +14,9 @@ const router = isMemoryRouting ? createMemoryRouter(appRoutes) : createBrowserRo
 export function App() {
   return (
     <SessionProvider>
-      <RouterProvider router={router} />
+      <UserScopedProviders>
+        <RouterProvider router={router} />
+      </UserScopedProviders>
     </SessionProvider>
   )
 }
