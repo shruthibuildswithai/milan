@@ -1,12 +1,12 @@
-export type BodyShape = 'rectangle' | 'pear' | 'hourglass' | 'apple' | 'inverted-triangle'
-export type HairStyle = 'long-straight' | 'long-wavy' | 'curly' | 'shoulder-length' | 'bob' | 'pixie' | 'bun' | 'braid'
-export type EyeShape = 'almond' | 'round' | 'hooded' | 'monolid' | 'upturned' | 'downturned'
-export type EyeColour = 'dark-brown' | 'brown' | 'hazel' | 'green' | 'grey' | 'blue'
-export type EyebrowStyle = 'soft-arch' | 'high-arch' | 'straight' | 'rounded' | 'thick' | 'thin'
+import type { BodyShape, EyebrowStyle, EyeColour, EyeShape, FaceAndHairChoices, HairStyle, SkinToneId } from '../../../shared/avatarApi'
+
+// The choice lists live in the shared app-server contract so both sides always agree.
+export type { BodyShape, EyebrowStyle, EyeColour, EyeShape, HairStyle, SkinToneId }
+export type FaceAndHair = FaceAndHairChoices
 export type MeasurementUnit = 'cm' | 'in'
 
 export interface SkinToneOption {
-  readonly id: string
+  readonly id: SkinToneId
   readonly label: string
   readonly hex: string
 }
@@ -18,18 +18,11 @@ export interface BodyMeasurements {
   readonly hipsCm: number
 }
 
-export interface FaceAndHair {
-  readonly hairStyle: HairStyle
-  readonly eyeShape: EyeShape
-  readonly eyeColour: EyeColour
-  readonly eyebrowStyle: EyebrowStyle
-}
-
 export interface AvatarProfile {
   readonly source: 'photo' | 'basic'
   readonly bodyShape: BodyShape
   readonly heightCm: number
-  readonly skinToneId: string
+  readonly skinToneId: SkinToneId
   /** Present when the user entered measurements instead of picking a shape. */
   readonly measurements?: BodyMeasurements
   /** Basic avatars only; photo avatars take these from the photo. */
@@ -39,5 +32,19 @@ export interface AvatarProfile {
    * realistic avatar in the prototype. It never leaves the device and is released on log out.
    */
   readonly photoUrl?: string
+  /** The realistic AI-generated avatar image (data URI), when AI avatars are switched on. */
+  readonly imageDataUri?: string
   readonly createdAt: string
 }
+
+/** What the no-photo form collects. */
+export type BasicAvatarInput = Omit<AvatarProfile, 'source' | 'createdAt' | 'photoUrl' | 'imageDataUri'>
+
+export type AvatarGenerationResult =
+  | { readonly isSuccess: true; readonly avatar: AvatarProfile }
+  | {
+      readonly isSuccess: false
+      readonly message: string
+      /** True when AI isn't set up or the server is off, so the app can offer to carry on without the AI picture. */
+      readonly canContinueWithoutAi: boolean
+    }

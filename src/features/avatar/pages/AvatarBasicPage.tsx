@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { routePaths } from '../../../app/routePaths'
-import { AppHeader, Button, ChoiceChipGroup } from '../../../design-system/components'
+import { AppHeader, Button, ChoiceChipGroup, InlineAlert } from '../../../design-system/components'
 import { classNames } from '../../../lib/classNames'
 import {
   bodyShapeOptions,
@@ -21,8 +21,8 @@ import {
 import { bodyShapeFromMeasurements, toCentimetres, validateMeasurement, type MeasurementField } from '../bodyMeasurements'
 import { AvatarView } from '../components/AvatarView'
 import { MeasurementsFields, type MeasurementErrors, type MeasurementInputs } from '../components/MeasurementsFields'
-import { generateBasicAvatar } from '../mockAvatarService'
-import type { BodyMeasurements, BodyShape, FaceAndHair, MeasurementUnit } from '../types'
+import { createAvatarFromChoices, type AvatarCreationOptions } from '../avatarService'
+import type { AvatarProfile, BodyMeasurements, BodyShape, FaceAndHair, MeasurementUnit } from '../types'
 import { useAvatar } from '../useAvatar'
 
 type BodyInputMode = 'shape' | 'measurements'
@@ -45,6 +45,8 @@ export function AvatarBasicPage() {
   const [skinToneId, setSkinToneId] = useState(DEFAULT_SKIN_TONE_ID)
   const [faceAndHair, setFaceAndHair] = useState<FaceAndHair>(defaultFaceAndHair)
   const [isCreating, setIsCreating] = useState(false)
+  const [creationError, setCreationError] = useState<{ readonly message: string; readonly canContinueWithoutAi: boolean } | null>(null)
+  const [aiAvatar, setAiAvatar] = useState<AvatarProfile | null>(null)
 
   const parsedMeasurements = (): BodyMeasurements | null => {
     const isValid = measurementFieldNames.every((field) => validateMeasurement(field, measurementInputs[field], unit) === null)
@@ -62,7 +64,12 @@ export function AvatarBasicPage() {
   const updateFaceAndHair = <Key extends keyof FaceAndHair>(key: Key, value: FaceAndHair[Key]) =>
     setFaceAndHair((current) => ({ ...current, [key]: value }))
 
-  const createAvatar = async () => {
+  const acceptAvatar = (avatar: AvatarProfile) => {
+    saveAvatar(avatar)
+    void navigate(routePaths.home, { replace: true })
+  }
+
+  const createAvatar = async (options: AvatarCreationOptions = {}) => {
     if (bodyInputMode === 'measurements') {
       const nextErrors: MeasurementErrors = {
         bustCm: validateMeasurement('bustCm', measurementInputs.bustCm, unit),
@@ -73,15 +80,41 @@ export function AvatarBasicPage() {
       if (measurements === null) return
     }
     setIsCreating(true)
-    const avatar = await generateBasicAvatar({
-      bodyShape,
-      heightCm,
-      skinToneId,
-      faceAndHair,
-      ...(measurements !== null ? { measurements } : {}),
-    })
-    saveAvatar(avatar)
-    void navigate(routePaths.home, { replace: true })
+    setCreationError(null)
+    const result = await createAvatarFromChoices(
+      { bodyShape, heightCm, skinToneId, faceAndHair, ...(measurements !== null ? { measurements } : {}) },
+      options,
+    )
+    setIsCreating(false)
+    if (!result.isSuccess) {
+      setCreationError({ message: result.message, canContinueWithoutAi: result.canContinueWithoutAi })
+      return
+    }
+    // A realistic AI image gets a look first; the on-device version goes straight Home.
+    if (result.avatar.imageDataUri !== undefined) setAiAvatar(result.avatar)
+    else acceptAvatar(result.avatar)
+  }
+
+  if (aiAvatar !== null) {
+    return (
+      <>
+        <AppHeader title="Make your avatar" backFallbackPath={routePaths.avatarConsent} />
+        <div className="space-y-5 px-5 pb-10">
+          <h2 className="font-display text-xl font-semibold text-ink-900">Here's your avatar</h2>
+          <div className="flex h-[52dvh] max-h-[460px] items-end justify-center rounded-[var(--radius-card)] bg-plum-50 pb-4">
+            <AvatarView avatar={aiAvatar} labelPrefix="Your new avatar" className="h-full max-w-full rounded-2xl" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Button size="lg" variant="secondary" onClick={() => setAiAvatar(null)}>
+              Change choices
+            </Button>
+            <Button size="lg" onClick={() => acceptAvatar(aiAvatar)}>
+              Looks good
+            </Button>
+          </div>
+        </div>
+      </>
+    )
   }
 
   return (
@@ -249,9 +282,20 @@ export function AvatarBasicPage() {
             />
           </section>
 
+          {creationError !== null && (
+            <div className="space-y-2">
+              <InlineAlert message={creationError.message} />
+              {creationError.canContinueWithoutAi && (
+                <Button size="lg" variant="secondary" isFullWidth onClick={() => void createAvatar({ isAiSkipped: true })}>
+                  Continue without the AI picture
+                </Button>
+              )}
+            </div>
+          )}
           <Button type="submit" size="lg" isFullWidth isLoading={isCreating} loadingLabel="Creating your avatar">
-            Create my avatar
+            {creationError !== null ? 'Try again' : 'Create my avatar'}
           </Button>
+          {isCreating && <p className="text-center text-sm text-ink-500" role="status">This can take up to 20 seconds.</p>}
         </form>
       </div>
     </>

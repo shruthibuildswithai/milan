@@ -1,4 +1,7 @@
-import type { BodyShape, EyebrowStyle, EyeColour, EyeShape, FaceAndHair, HairStyle, SkinToneOption } from './types'
+import { MAXIMUM_HEIGHT_CM, MINIMUM_HEIGHT_CM } from '../../../shared/avatarApi'
+import type { BodyShape, EyebrowStyle, EyeColour, EyeShape, FaceAndHair, HairStyle, SkinToneId, SkinToneOption } from './types'
+
+export { MAXIMUM_HEIGHT_CM, MINIMUM_HEIGHT_CM }
 
 export interface ChoiceOption<Value extends string> {
   readonly value: Value
@@ -61,10 +64,8 @@ export const skinToneOptions: ReadonlyArray<SkinToneOption> = [
   { id: 'very-deep', label: 'Very deep', hex: '#5A3825' },
 ]
 
-export const MINIMUM_HEIGHT_CM = 140
-export const MAXIMUM_HEIGHT_CM = 190
 export const DEFAULT_HEIGHT_CM = 160
-export const DEFAULT_SKIN_TONE_ID = 'medium'
+export const DEFAULT_SKIN_TONE_ID: SkinToneId = 'medium'
 export const DEFAULT_BODY_SHAPE: BodyShape = 'hourglass'
 export const defaultFaceAndHair: FaceAndHair = {
   hairStyle: 'long-straight',

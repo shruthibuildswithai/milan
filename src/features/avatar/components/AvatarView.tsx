@@ -10,10 +10,14 @@ export interface AvatarViewProps {
 }
 
 /**
- * Shows the user's avatar. Photo avatars show the user's own photo, so they look like a real person.
- * Basic avatars show a neutral placeholder until the realistic AI avatar is generated (Phase B).
+ * Shows the user's avatar: the realistic AI image when there is one, otherwise the user's own photo,
+ * otherwise a neutral placeholder with a summary of their choices (when AI wasn't available).
  */
 export function AvatarView({ avatar, labelPrefix, className }: AvatarViewProps) {
+  if (avatar.imageDataUri !== undefined) {
+    const imageDescription = avatar.source === 'photo' ? 'made from your photo' : describeBasicAvatar(avatar)
+    return <img src={avatar.imageDataUri} alt={`${labelPrefix}: realistic avatar, ${imageDescription}`} className={`${className ?? ''} object-contain`} />
+  }
   if (avatar.photoUrl !== undefined) {
     return <img src={avatar.photoUrl} alt={`${labelPrefix}, from your photo`} className={`${className ?? ''} object-contain`} />
   }
