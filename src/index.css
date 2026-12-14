@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+ * Milan design tokens (proposed design direction, Page 0).
+ * All text/background pairs used in components meet WCAG AA (4.5:1 for body text).
+ */
+@theme {
+  /* Neutrals: warm ivory surfaces, soft ink text */
+  --color-ivory-50: #fdfbf8;
+  --color-ivory-100: #fbf7f2;
+  --color-ivory-200: #f3ece3;
+  --color-ivory-300: #e6dccf;
+  --color-ink-900: #24212b;
+  --color-ink-700: #4a4552;
+  --color-ink-500: #6b6570;
+
+  /* Brand: deep plum (primary) and marigold (highlight) */
+  --color-plum-50: #f7eef3;
+  --color-plum-100: #eedbe6;
+  --color-plum-500: #8c3b68;
+  --color-plum-700: #6b2350;
+  --color-plum-900: #45132f;
+  --color-marigold-100: #fcefd6;
+  --color-marigold-400: #eaa63e;
+  --color-marigold-600: #b36f0c;
+
+  /* Verdicts: honest, distinct, never decorative */
+  --color-buy-50: #e8f4ee;
+  --color-buy-700: #1e6b47;
+  --color-skip-50: #fbebe7;
+  --color-skip-700: #a8402c;
+
+  /* Feedback */
+  --color-danger-50: #fdecec;
+  --color-danger-700: #a3262a;
+
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(36 33 43 / 0.06), 0 4px 16px rgb(36 33 43 / 0.06);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marigold-400);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+}
+
+@keyframes milan-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.milan-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-ivory-200) 25%,
+    var(--color-ivory-300) 50%,
+    var(--color-ivory-200) 75%
+  );
+  background-size: 200% 100%;
+  animation: milan-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milan-skeleton {
+    animation: none;
+  }
+}
