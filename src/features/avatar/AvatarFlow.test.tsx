@@ -1,9 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { findAccessibilityViolations } from '../../test/axe'
 import { renderAppAt } from '../../test/renderWithRouter'
-import { configureAvatarServiceForTests } from './avatarService'
 import { configureMockAvatarServiceForTests, MAXIMUM_PHOTO_BYTES } from './mockAvatarService'
 
 const portrait = { width: 1000, height: 2000 }
@@ -17,16 +16,7 @@ beforeEach(() => {
     photoUrlCreator: () => 'blob:test-photo',
     latencyMs: 0,
   })
-  configureAvatarServiceForTests({ mode: 'on-device' })
 })
-
-const aiImage = 'data:image/png;base64,QUlBSQ=='
-
-function useAiServerAnswering(body: unknown, status: number) {
-  const fetchImplementation = vi.fn<typeof fetch>(() => Promise.resolve(new Response(JSON.stringify(body), { status })))
-  configureAvatarServiceForTests({ mode: 'ai', fetchImplementation, photoEncoder: () => Promise.resolve('data:image/jpeg;base64,AAAA') })
-  return fetchImplementation
-}
 
 function photoFile(name: string, type = 'image/jpeg', sizeBytes = 1024): File {
   const file = new File(['x'], name, { type })
@@ -169,52 +159,6 @@ describe('Basic avatar', () => {
     expect(screen.getByText('Bust is usually between 60 and 160 cm. Check the number and unit.')).toBeInTheDocument()
     expect(screen.getByText('Enter your waist measurement.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/avatar/basic')
-  })
-})
-
-describe('AI avatars', () => {
-  it('sends the photo to the Milan server and shows the realistic result', async () => {
-    const fetchImplementation = useAiServerAnswering({ imageDataUri: aiImage }, 200)
-    const { router } = renderAppAt('/avatar/consent')
-    await agreeToConsent()
-    await uploadPhoto(photoFile('me.jpg'))
-    expect(await screen.findByRole('img', { name: 'Your new avatar: realistic avatar, made from your photo' })).toHaveAttribute('src', aiImage)
-    expect(fetchImplementation).toHaveBeenCalledWith('/api/avatars', expect.objectContaining({ body: JSON.stringify({ source: 'photo', photoDataUri: 'data:image/jpeg;base64,AAAA' }) }))
-    await userEvent.click(screen.getByRole('button', { name: 'Looks good' }))
-    expect(router.state.location.pathname).toBe('/home')
-  })
-
-  it('offers to use the photo for now when AI is not set up', async () => {
-    useAiServerAnswering({ errorCode: 'not-configured', message: "AI avatars aren't set up on this computer yet." }, 503)
-    renderAppAt('/avatar/consent')
-    await agreeToConsent()
-    await uploadPhoto(photoFile('me.jpg'))
-    expect(await screen.findByRole('alert')).toHaveTextContent("AI avatars aren't set up on this computer yet.")
-    await userEvent.click(screen.getByRole('button', { name: 'Use my photo for now' }))
-    expect(await screen.findByRole('img', { name: 'Your new avatar, from your photo' })).toHaveAttribute('src', 'blob:test-photo')
-  })
-
-  it('previews the AI avatar made from choices before saving it', async () => {
-    const fetchImplementation = useAiServerAnswering({ imageDataUri: aiImage }, 200)
-    const { router } = renderAppAt('/avatar/basic')
-    await userEvent.click(await screen.findByRole('radio', { name: /Pear/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Create my avatar' }))
-    expect(await screen.findByRole('img', { name: /Your new avatar: realistic avatar, Pear shape/ })).toHaveAttribute('src', aiImage)
-    const sentBody = JSON.parse(String(fetchImplementation.mock.calls[0]?.[1]?.body)) as { source: string; choices: { bodyShape: string } }
-    expect(sentBody).toMatchObject({ source: 'basic', choices: { bodyShape: 'pear', heightCm: 160, skinToneId: 'medium' } })
-    await userEvent.click(screen.getByRole('button', { name: 'Looks good' }))
-    expect(router.state.location.pathname).toBe('/home')
-  })
-
-  it('lets the user try again or carry on without the AI picture when the server is off', async () => {
-    configureAvatarServiceForTests({ mode: 'ai', fetchImplementation: vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')) })
-    const { router } = renderAppAt('/avatar/basic')
-    await userEvent.click(await screen.findByRole('button', { name: 'Create my avatar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't reach the Milan server.")
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Continue without the AI picture' }))
-    await screen.findByRole('img', { name: /Your avatar: Hourglass shape/ })
-    expect(router.state.location.pathname).toBe('/home')
   })
 })
 

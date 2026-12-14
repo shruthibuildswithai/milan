@@ -23,8 +23,3 @@ dist-ssr
 *.sln
 *.sw?
 dist-preview
-
-# Secrets (API keys) — never commit
-.env
-.env.*
-!.env.example

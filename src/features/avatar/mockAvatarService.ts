@@ -1,10 +1,9 @@
 import { logger } from '../../lib/logger'
 import { DEFAULT_BODY_SHAPE, DEFAULT_HEIGHT_CM, DEFAULT_SKIN_TONE_ID } from './avatarOptions'
-import type { AvatarGenerationResult, AvatarProfile, BasicAvatarInput } from './types'
+import type { AvatarProfile } from './types'
 
 /**
- * On-device stand-in for the avatar AI, used by the shareable preview, by tests, and when the user carries on
- * without the AI picture. Nothing leaves the device.
+ * Prototype-only stand-in for the avatar AI (Phase B). Nothing leaves the device.
  * Real check: the photo must be portrait (taller than wide), as a full-body shot is.
  * Demo triggers in the file name, so every state can be tried:
  * - "dark" → too dark, "group" → several people, "fail" → avatar generation fails.
@@ -15,6 +14,10 @@ const MINIMUM_PORTRAIT_RATIO = 1.2
 export type PhotoProblem = 'not-an-image' | 'too-large' | 'not-full-body' | 'too-dark' | 'several-people' | 'unreadable'
 
 export type PhotoCheckResult = { readonly isUsable: true } | { readonly isUsable: false; readonly problem: PhotoProblem }
+
+export type AvatarGenerationResult =
+  | { readonly isSuccess: true; readonly avatar: AvatarProfile }
+  | { readonly isSuccess: false; readonly message: string }
 
 export const photoProblemMessages: Record<PhotoProblem, { readonly title: string; readonly tip: string }> = {
   'not-an-image': { title: "That file isn't a photo", tip: 'Choose a JPG, PNG or HEIC photo.' },
@@ -100,7 +103,7 @@ export async function generateAvatarFromPhoto(photo: File): Promise<AvatarGenera
   await wait(simulatedGenerationMs)
   if (photo.name.toLowerCase().includes('fail')) {
     logger.error('avatar.generate.failed', { source: 'photo' })
-    return { isSuccess: false, message: "We couldn't create your avatar this time.", canContinueWithoutAi: false }
+    return { isSuccess: false, message: "We couldn't create your avatar this time." }
   }
   logger.info('avatar.generate.success', { source: 'photo' })
   return {
@@ -116,7 +119,7 @@ export async function generateAvatarFromPhoto(photo: File): Promise<AvatarGenera
   }
 }
 
-export async function generateBasicAvatar(avatar: BasicAvatarInput): Promise<AvatarProfile> {
+export async function generateBasicAvatar(avatar: Omit<AvatarProfile, 'source' | 'createdAt'>): Promise<AvatarProfile> {
   logger.info('avatar.generate.start', { source: 'basic', bodyShape: avatar.bodyShape })
   await wait(Math.min(simulatedGenerationMs, 1200))
   logger.info('avatar.generate.success', { source: 'basic' })

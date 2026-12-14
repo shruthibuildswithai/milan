@@ -7,8 +7,12 @@ import { logger } from '../../../lib/logger'
 import { AvatarCreatingState } from '../components/AvatarCreatingState'
 import { AvatarView } from '../components/AvatarView'
 import { PhotoTips } from '../components/PhotoTips'
-import { createAvatarFromPhoto, type AvatarCreationOptions } from '../avatarService'
-import { checkBodyPhoto, photoProblemMessages, type PhotoProblem } from '../mockAvatarService'
+import {
+  checkBodyPhoto,
+  generateAvatarFromPhoto,
+  photoProblemMessages,
+  type PhotoProblem,
+} from '../mockAvatarService'
 import type { AvatarProfile } from '../types'
 import { useAvatar } from '../useAvatar'
 
@@ -16,7 +20,7 @@ type CreateStep =
   | { readonly name: 'choose' }
   | { readonly name: 'working'; readonly firstMessage: string }
   | { readonly name: 'photo-problem'; readonly problem: PhotoProblem }
-  | { readonly name: 'generation-failed'; readonly message: string; readonly canContinueWithoutAi: boolean; readonly photo: File }
+  | { readonly name: 'generation-failed'; readonly message: string; readonly photo: File }
   | { readonly name: 'preview'; readonly avatar: AvatarProfile }
 
 export function AvatarCreatePage() {
@@ -30,14 +34,10 @@ export function AvatarCreatePage() {
     return <Navigate to={routePaths.avatarConsent} replace />
   }
 
-  const generateFrom = async (photo: File, options: AvatarCreationOptions = {}) => {
+  const generateFrom = async (photo: File) => {
     setStep({ name: 'working', firstMessage: 'Creating your avatar…' })
-    const result = await createAvatarFromPhoto(photo, options)
-    setStep(
-      result.isSuccess
-        ? { name: 'preview', avatar: result.avatar }
-        : { name: 'generation-failed', message: result.message, canContinueWithoutAi: result.canContinueWithoutAi, photo },
-    )
+    const result = await generateAvatarFromPhoto(photo)
+    setStep(result.isSuccess ? { name: 'preview', avatar: result.avatar } : { name: 'generation-failed', message: result.message, photo })
   }
 
   const handlePhotoChosen = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -131,19 +131,12 @@ export function AvatarCreatePage() {
               <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-danger-700" />
               <div>
                 <p className="font-semibold text-danger-700">{step.message}</p>
-                <p className="mt-1 text-sm text-ink-900">
-                  {step.canContinueWithoutAi ? 'You can use your own photo as your avatar for now.' : 'Try again, or make a basic avatar without a photo.'}
-                </p>
+                <p className="mt-1 text-sm text-ink-900">Try again, or make a basic avatar without a photo.</p>
               </div>
             </div>
             <Button size="lg" isFullWidth onClick={() => void generateFrom(step.photo)}>
               Retry
             </Button>
-            {step.canContinueWithoutAi && (
-              <Button size="lg" variant="secondary" isFullWidth onClick={() => void generateFrom(step.photo, { isAiSkipped: true })}>
-                Use my photo for now
-              </Button>
-            )}
             <Button size="lg" variant="secondary" isFullWidth onClick={() => void navigate(routePaths.avatarBasic)}>
               Make a basic avatar
             </Button>

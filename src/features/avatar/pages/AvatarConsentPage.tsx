@@ -8,7 +8,7 @@ import { logger } from '../../../lib/logger'
 import { useAvatar } from '../useAvatar'
 
 const privacyPromises: ReadonlyArray<{ readonly icon: LucideIcon; readonly text: string }> = [
-  { icon: ShieldCheck, text: "Your photo is sent to Google's image AI only to make your avatar, and Milan doesn't keep it." },
+  { icon: ShieldCheck, text: 'Your photo is used only to make your avatar.' },
   { icon: EyeOff, text: 'It is never shown publicly or shared with anyone.' },
   { icon: Trash2, text: 'You can delete your photo and avatar any time from Profile.' },
 ]
